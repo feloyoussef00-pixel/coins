@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Admin</title>
+<style>
+body{font-family:Arial;text-align:center;background:aquamarine;}
+.box{background:white;width:400px;margin:50px auto;padding:20px;border-radius:10px;box-shadow:0 0 10px gray;}
+button{padding:10px 20px;margin:5px;border:none;border-radius:5px;cursor:pointer;}
+table{width:100%;margin-top:20px;border-collapse:collapse;}
+th,td{border:1px solid gray;padding:5px;}
+th{background:#ddd;}
+</style>
+</head>
+<body>
+
+<div class="box">
+
+<h2>Admin</h2>
+
+<select id="team">
+<option value="0">Team A</option>
+<option value="1">Team B</option>
+<option value="2">Team C</option>
+<option value="3">Team D</option>
+</select>
+
+<br><br>
+
+<input type="number" id="points" placeholder="عدد النقاط">
+
+<br><br>
+
+<button onclick="add()" style="background-color: green;color:white;">إضافة</button>
+<button onclick="sub()"  style="background-color: blue;color:white">خصم</button>
+<button onclick="clearHistory()" style="background:orange;color:white;">مسح السجل</button>
+<button onclick="resetAll()" style="background:red;color:white;">مسح كل النقاط والسجل</button>
+
+<h3>النقاط الحالية</h3>
+<p>Team A : <span id="t0">0</span></p>
+<p>Team B : <span id="t1">0</span></p>
+<p>Team C : <span id="t2">0</span></p>
+<p>Team D : <span id="t3">0</span></p>
+
+<h3>سجل العمليات</h3>
+<table>
+<tr><th>التيم</th><th>العملية</th><th>القيمة</th><th>الرصيد بعد العملية</th></tr>
+<tbody id="history"></tbody>
+</table>
+
+</div>
+<button onclick="showQR()">عرض باركود Admin</button>
+<div id="qrcode"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+function showQR(){
+    document.getElementById("qrcode").innerHTML = ""
+    new QRCode(document.getElementById("qrcode"), {
+        text: window.location.href,
+        width: 150,
+        height: 150
+    });
+}
+</script>
+
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-analytics.js";
+  import { getDatabase } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyD6Nl7tbm55ZZ2DYu_SxOPLHuVTPNwO4j0",
+    authDomain: "kasha-eb832.firebaseapp.com",
+    databaseURL: "https://kasha-eb832-default-rtdb.firebaseio.com",
+    projectId: "kasha-eb832",
+    storageBucket: "kasha-eb832.firebasestorage.app",
+    messagingSenderId: "129539582388",
+    appId: "1:129539582388:web:c643930f6566a2b7df2ae1",
+    measurementId: "G-275GS3CLCT"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const database = getDatabase(app);
+</script>
+
+
+
+<script>
+
+let teams = JSON.parse(localStorage.getItem("teams")) || [0,0,0,0]
+let history = JSON.parse(localStorage.getItem("history")) || []
+
+function save(){
+    localStorage.setItem("teams",JSON.stringify(teams))
+    localStorage.setItem("history",JSON.stringify(history))
+    update()
+}
+
+function update(){
+    document.getElementById("t0").innerText = teams[0]
+    document.getElementById("t1").innerText = teams[1]
+    document.getElementById("t2").innerText = teams[2]
+    document.getElementById("t3").innerText = teams[3]
+
+    let table = document.getElementById("history")
+    table.innerHTML = ""
+    let names=["Team A","Team B","Team C","Team D"]
+    history.forEach(h=>{
+        let row = table.insertRow()
+        row.insertCell(0).innerText = names[h.team]
+        row.insertCell(1).innerText = h.type
+        row.insertCell(2).innerText = h.value
+        row.insertCell(3).innerText = h.balance
+    })
+}
+
+function add(){
+    let t = Number(document.getElementById("team").value)
+    let p = Number(document.getElementById("points").value)
+    teams[t] += p
+    history.push({team:t,type:"إضافة",value:p,balance:teams[t]})
+    save()
+}
+
+function sub(){
+    let t = Number(document.getElementById("team").value)
+    let p = Number(document.getElementById("points").value)
+    teams[t] -= p
+    history.push({team:t,type:"خصم",value:p,balance:teams[t]})
+    save()
+}
+
+function clearHistory(){
+    if(confirm("هل أنت متأكد أنك تريد مسح كل السجل؟")){
+        history = []
+        save()
+        alert("تم مسح السجل بالكامل")
+    }
+}
+
+// دالة لمسح كل النقاط والسجل
+function resetAll(){
+    if(confirm("هل أنت متأكد أنك تريد مسح كل النقاط والسجل؟")){
+        teams = [0,0,0,0]
+        history = []
+        save()
+        alert("تم مسح كل النقاط والسجل")
+    }
+}
+
+update()
+
+</script>
+</body>
+</html>

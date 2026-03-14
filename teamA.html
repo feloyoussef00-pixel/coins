@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Team A</title>
+<style>
+body{font-family:Arial;text-align:center;background:greenyellow;}
+.box{background:whitesmoke;width:350px;margin:50px auto;padding:20px;border-radius:10px;box-shadow:0 0 10px gray;}
+table{width:100%;margin-top:20px;border-collapse:collapse;}
+th,td{border:1px solid gray;padding:5px;}
+th{background:#ddd;}
+</style>
+</head>
+<body>
+
+<div class="box">
+
+<h2>نقاط Team A</h2>
+<h1 id="score">0</h1>
+
+<h3>سجل عملياتك</h3>
+<table>
+<tr><th>العملية</th><th>القيمة</th><th>الرصيد بعد العملية</th></tr>
+<tbody id="history"></tbody>
+</table>
+
+</div>
+
+<script>
+
+const teamIndex = 0 // Team A
+
+function update(){
+let teams = JSON.parse(localStorage.getItem("teams")) || [0,0,0,0]
+let historyAll = JSON.parse(localStorage.getItem("history")) || []
+
+document.getElementById("score").innerText = teams[teamIndex]
+
+let table = document.getElementById("history")
+table.innerHTML = ""
+historyAll.forEach(h=>{
+if(h.team === teamIndex){
+let row = table.insertRow()
+row.insertCell(0).innerText = h.type
+row.insertCell(1).innerText = h.value
+row.insertCell(2).innerText = h.balance
+}
+})
+}
+
+update()
+setInterval(update,1000)
+
+</script>
+</body>
+</html>
